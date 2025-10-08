@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id                    String    @id @default(uuid()) @db.Uuid
+  codigo                Int       @default(autoincrement())
+  nome                  String
+  email                 String    @unique
+  senha                 String
+  status                Boolean   @default(false)
+  auth2F                Boolean   @default(false)
+  deletado              Boolean   @default(false)
+  reseta_senha          Boolean   @default(false)
+  tentativaSenha        Int       @default(0)
+  bloqueadoAte          DateTime?
+  primeiro_acesso       Boolean   @default(true)
+  
+  resetToken            String?
+  resetTokenExpiresAt   DateTime?
+  resetTokenRequestedAt DateTime?
+  
+  tokenLogin            String?
+  tokenLoginExpiresAt   DateTime?
+  tokenLoginCreatedAt   DateTime?
+  
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  // Relacionamentos
+  perfilTreino          PerfilTreino?
+  registrosTreino       RegistroTreino[]
+
+  @@index([email])
+  @@index([tokenLogin])
+  @@index([resetToken])
+  @@index([tokenLoginExpiresAt])  
+  @@map("usuarios")
+}
+
+model PerfilTreino {
+  id                    String   @id @default(uuid()) @db.Uuid
+  usuarioId             String   @unique @db.Uuid
+  
+  // Dados básicos
+  sexo                  String   // "masculino" | "feminino"
+  idade                 Int
+  pesoAtual             Float
+  alturaAtual           Float
+  metaDePeso            Float
+  
+  // Objetivos e experiência
+  objetivo              String   // "definicao" | "emagrecimento" | "hipertrofia"
+  grupoMuscularFoco     String[] @default([])
+  experienciaAcademia   String   // "iniciante" | "intermediario" | "avancado"
+  qualidadeAcademia     String?
+  treinoNaSemana        Int      @default(0)
+  
+  // Informações adicionais
+  restricaoAlimentar    String?
+  lesoes                String?
+  incluirCardio         Boolean  @default(false)
+  
+  // Cronograma
+  diasSemanasTreino     String[] @default([])
+  horarioTreino         String   // "manha" | "tarde" | "noite" | "madrugada"
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relacionamento
+  usuario               Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  
+  @@index([usuarioId])
+  @@map("perfis_treino")
+}
+
+// Novo modelo para registrar os treinos realizados
+model RegistroTreino {
+  id                    String   @id @default(uuid()) @db.Uuid
+  usuarioId             String   @db.Uuid
+  
+  // Data e horário do treino
+  dataTreino            DateTime @db.Date
+  realizado             Boolean  @default(false)
+  
+  // Detalhes do treino (opcional)
+  diaSemana             String   // "Segunda", "Terça", etc.
+  duracao               Int?     // em minutos
+  observacoes           String?
+  intensidade           Int?     // 1-10
+  gruposMuscularesFeitos String[] @default([])
+  
+  // Timestamps
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // Relacionamento
+  usuario               Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  
+  @@unique([usuarioId, dataTreino])
+  @@index([usuarioId])
+  @@index([dataTreino])
+  @@map("registros_treino")
+}

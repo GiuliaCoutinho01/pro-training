@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+}
+  /* Utilitário para centralizar e espaçar */
+.container-global {
+  max-width: var(--container-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--container-padding);
+  padding-right: var(--container-padding);
+}
+
+
+@theme inline {
+   --primary: 217 91% 60%;
+  --text-primary:224 76% 48%;
+   --color-card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+  --fitness-gradient-start: 217 91% 60%;
+    --fitness-gradient-end: 224 76% 48%;
+  --color-primarycolor:#2563eb;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
